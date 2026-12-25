@@ -1,0 +1,60 @@
+name: Unpack source
+
+# One-time setup: turns the text bundles into project files. Removed afterwards.
+on:
+  push:
+    paths: ["bundle/*.txt"]
+
+permissions:
+  contents: write
+
+concurrency: unpack
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unpack
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          cat > /tmp/unpack.py <<'EOF'
+          import pathlib, sys
+          text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          head, *parts = text.split("=====FILE ")
+          for part in parts:
+              name, _, body = part.partition("\n")
+              path = pathlib.Path(name.strip())
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(body, encoding="utf-8")
+          print(head.strip())
+          EOF
+          for bundle in bundle/*.txt; do
+            message="$(python /tmp/unpack.py "$bundle")"
+            git rm -q "$bundle"
+            git add -A
+            git commit -m "$message"
+          done
+      - name: Lock file and screenshots
+        run: |
+          if [ -f README.md ] && [ -f frontend/index.html ] && [ -f backend/app.py ] && [ ! -d assets/screenshots ]; then
+            pip install -q flask==3.0.3 flask-cors==4.0.1 numpy==1.26.4 Pillow==10.4.0 playwright
+            playwright install --with-deps chromium
+            (cd frontend && npm install --no-audit --no-fund)
+            python backend/app.py & 
+            (cd frontend && npm run dev) &
+            sleep 8
+            python scripts/capture_screenshots.py
+            git add -A
+            git commit -m "Add dependency lock file and app screenshots"
+          fi
+      - run: git push origin HEAD:main
