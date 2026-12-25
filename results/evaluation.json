@@ -16,7 +16,7 @@
     }
   },
   "report_placeholders": {
-    "status": "Placeholder values from the course report. Not model results.",
+    "status": "Earlier placeholder values. Not model results.",
     "models": {
       "baseline": {
         "name": "Baseline CNN",
