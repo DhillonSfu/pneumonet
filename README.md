@@ -62,16 +62,13 @@ PneumoNet began as a four-person project for CMPT 310 (Artificial Intelligence) 
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Upload in browser] --> B[Check type and size]
-    B --> C[Flask API<br/>decode and verify]
-    C --> D{Weights<br/>installed?}
-    D -- No --> E[503 error<br/>no prediction]
-    D -- Yes --> F[Resize to 224 × 224<br/>scale for chosen model]
-    F --> G[CNN or ResNet50]
-    G --> H[Score ≥ 0.5?<br/>Pneumonia or normal]
-    H --> I[Grad-CAM heatmap]
-    I --> J[Result and overlay]
+flowchart TD
+    A[Browser checks file type and size] --> B[Flask API decodes and verifies the image]
+    B --> C{Weights installed?}
+    C -- No --> D[503 error, no prediction]
+    C -- Yes --> E[Resize to 224 × 224 and scale for the chosen model]
+    E --> F[CNN or ResNet50 scores the image: 0.5 or more means pneumonia]
+    F --> G[Result with Grad-CAM heatmap]
 ```
 
 - **Baseline CNN:** four convolution blocks and a dense layer, 6.7M parameters, trained from scratch.
