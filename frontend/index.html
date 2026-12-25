@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Educational chest X-ray classification with a CNN and ResNet50." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b1f3a'/><path d='M9 23V9h8a5 5 0 0 1 0 10H9' fill='none' stroke='%232dd4bf' stroke-width='3'/></svg>" />
+    <title>PneumoNet: chest X-ray classification</title>
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap bar">
+        <a class="brand" href="#top">PneumoNet</a>
+        <nav aria-label="Sections">
+          <a href="#analyze">Analyze</a>
+          <a href="#results">Results</a>
+          <a href="#method">Method</a>
+          <a href="#limits">Limits</a>
+        </nav>
+      </div>
+    </header>
+    <p class="disclaimer" role="note">
+      <strong>For education only.</strong> Not a medical device. Do not use it for health decisions.
+    </p>
+
+    <main id="top">
+      <section class="intro">
+        <div class="wrap">
+          <h1>Two neural networks, one chest X-ray</h1>
+          <p>
+            Upload an image, choose a model, and see its output and the regions that influenced it.
+          </p>
+        </div>
+      </section>
+
+      <section id="analyze" class="wrap" aria-labelledby="analyze-title">
+        <h2 id="analyze-title">Analyze an image</h2>
+        <div id="setup" class="setup" hidden>
+          <p id="setup-text"></p>
+          <button id="retry" type="button" class="quiet">Check again</button>
+        </div>
+        <div class="workspace">
+          <div>
+            <div id="dropzone" class="dropzone">
+              <label id="prompt" class="prompt" for="file">
+                <strong>Choose an X-ray image</strong>
+                <span>or drop it here. JPG or PNG, up to 10 MB.</span>
+              </label>
+              <input id="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+              <div id="stage" class="stage" hidden>
+                <img id="preview" alt="" />
+                <img id="overlay" alt="Grad-CAM heatmap" hidden />
+              </div>
+            </div>
+            <p id="meta" class="note"></p>
+            <div id="overlay-control" class="overlay-control" hidden>
+              <label for="opacity">Heatmap strength</label>
+              <input id="opacity" type="range" min="0" max="100" value="100" />
+              <span class="legend">Less influence <i></i> More influence</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <fieldset>
+              <legend>Model</legend>
+              <label class="option">
+                <input type="radio" name="model" value="baseline" checked />
+                <span><strong>Baseline CNN</strong><small>Trained from scratch, 6.7M parameters</small></span>
+                <span id="status-baseline" class="badge">Checking</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="model" value="resnet" />
+                <span><strong>ResNet50</strong><small>Transfer learning, 23.9M parameters</small></span>
+                <span id="status-resnet" class="badge">Checking</span>
+              </label>
+            </fieldset>
+            <div class="actions">
+              <button id="run" type="button" class="primary" disabled>Analyze image</button>
+              <button id="clear" type="button" class="quiet" disabled>Clear</button>
+            </div>
+            <p id="message" class="message" role="alert" hidden></p>
+            <div id="output" class="output" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="tinted" aria-labelledby="results-title">
+        <div class="wrap">
+          <h2 id="results-title">ResNet50 did not beat the simple CNN</h2>
+          <p class="lead">
+            On the same 624 test images, the CNN got 559 right and ResNet50 got 558.
+            Both catch most pneumonia cases, but wrongly flag more than one in five normal X-rays.
+          </p>
+          <div id="results-body"></div>
+          <p class="note">
+            Recorded in the original July 2026 test run on the Kaggle test split: 234 normal and 390
+            pneumonia images. Scores are calculated from the counts above. They have not been re-run
+            for this version.
+          </p>
+        </div>
+      </section>
+
+      <section id="method" class="wrap" aria-labelledby="method-title">
+        <h2 id="method-title">How it works</h2>
+        <ol class="steps">
+          <li><strong>Check</strong>The API opens the file and confirms it really is a JPG or PNG.</li>
+          <li><strong>Prepare</strong>The image becomes RGB, 224 × 224, scaled the way that model was trained.</li>
+          <li><strong>Classify</strong>One network returns a pneumonia score from 0 to 1.</li>
+          <li><strong>Explain</strong>Grad-CAM traces which regions raised the score for the predicted class.</li>
+        </ol>
+      </section>
+
+      <section id="limits" class="tinted" aria-labelledby="limits-title">
+        <div class="wrap">
+          <h2 id="limits-title">What it cannot do</h2>
+          <ul class="limits">
+            <li>It only knows two answers. Any other condition is still called normal or pneumonia.</li>
+            <li>The training images are of children aged one to five from one hospital.</li>
+            <li>It will score any image, even one that is not an X-ray.</li>
+            <li>A heatmap shows what influenced the model, not where disease is.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Based on a CMPT 310 team project at Simon Fraser University by Parmvir Singh Dhillon,
+        Matthew Yu, Damon Yiu and Thiet Quang Vo.
+        <a href="https://github.com/DhillonSfu/pneumonet">Source code</a>
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
