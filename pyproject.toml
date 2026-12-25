@@ -1,0 +1,18 @@
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend", "training"]
+markers = [
+    "tensorflow: builds small or untrained networks (slower)",
+    "weights: needs real trained weights in backend/models",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["backend", "training"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pneumonet", "architectures", "data"]

@@ -1,0 +1,33 @@
+{
+  "test_run": {
+    "status": "Recorded from the original July 2026 test run. Not re-run for this repository.",
+    "dataset": "Chest X-Ray Images (Pneumonia), Kaggle, test split",
+    "threshold": 0.5,
+    "class_counts": { "normal": 234, "pneumonia": 390 },
+    "models": {
+      "baseline": {
+        "name": "Baseline CNN",
+        "confusion_matrix": { "tn": 185, "fp": 49, "fn": 16, "tp": 374 }
+      },
+      "resnet": {
+        "name": "ResNet50",
+        "confusion_matrix": { "tn": 180, "fp": 54, "fn": 12, "tp": 378 }
+      }
+    }
+  },
+  "report_placeholders": {
+    "status": "Placeholder values from the course report. Not model results.",
+    "models": {
+      "baseline": {
+        "name": "Baseline CNN",
+        "confusion_matrix": { "tn": 378, "fp": 47, "fn": 53, "tp": 398 },
+        "stated": { "accuracy": 0.887, "precision": 0.862, "recall": 0.849, "f1": 0.855 }
+      },
+      "resnet": {
+        "name": "ResNet50",
+        "confusion_matrix": { "tn": 409, "fp": 16, "fn": 18, "tp": 433 },
+        "stated": { "accuracy": 0.941, "precision": 0.932, "recall": 0.921, "f1": 0.926 }
+      }
+    }
+  }
+}

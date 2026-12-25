@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# Trained weights and datasets are never committed
+backend/models/*
+!backend/models/README.md
+data/
+*.h5
+*.keras
+
+# Local
+.env
+.DS_Store
+.idea/
+.vscode/
